@@ -1,0 +1,30 @@
+{
+    "format_version": 2,
+    "header": {
+        "name": "Skeleton 骨骼皮肤包模板",
+        "description": "零代码网易骨骼模型 (skeleton/mesh/animation) 3D 皮肤包空白模板",
+        "uuid": "ac610c9f-20ba-4081-b314-5c4f1a64acc1",
+        "version": [
+            1,
+            0,
+            0
+        ],
+        "min_engine_version": [
+            1,
+            18,
+            0
+        ]
+    },
+    "modules": [
+        {
+            "description": "零代码网易骨骼模型 (skeleton/mesh/animation) 3D 皮肤包空白模板",
+            "type": "resources",
+            "uuid": "4c92008c-5855-4153-803f-8e2784e825a3",
+            "version": [
+                1,
+                0,
+                0
+            ]
+        }
+    ]
+}

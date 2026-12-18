@@ -1,0 +1,30 @@
+{
+    "format_version": 2,
+    "header": {
+        "name": "饰品与动作扩展包模板",
+        "description": "零代码饰品挂件与共享动作扩展包空白模板",
+        "uuid": "be64c988-2d3d-4e46-9b99-f8ed48f895c5",
+        "version": [
+            1,
+            0,
+            0
+        ],
+        "min_engine_version": [
+            1,
+            18,
+            0
+        ]
+    },
+    "modules": [
+        {
+            "description": "零代码饰品挂件与共享动作扩展包空白模板",
+            "type": "resources",
+            "uuid": "a5b8eda0-61b0-4e31-8017-7f7bbbca49ff",
+            "version": [
+                1,
+                0,
+                0
+            ]
+        }
+    ]
+}

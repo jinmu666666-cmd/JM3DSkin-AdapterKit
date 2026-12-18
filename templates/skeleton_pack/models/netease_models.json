@@ -1,0 +1,14 @@
+{
+    "my_skel_model": {
+        "skeleton": "skeleton/my_skel_skeleton.json",
+        "mesh": "mesh/my_skel_mesh.json",
+        "animation": {
+            "idle": "animation/my_skel_idle.json",
+            "run": "animation/my_skel_run.json",
+            "emote": "animation/my_skel_emote.json"
+        },
+        "texture": {
+            "tex0": "my_skel_tex"
+        }
+    }
+}

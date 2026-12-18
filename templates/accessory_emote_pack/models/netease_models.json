@@ -1,0 +1,12 @@
+{
+    "my_wings_skel": {
+        "skeleton": "skeleton/my_wings_skeleton.json",
+        "mesh": "mesh/my_wings_mesh.json",
+        "animation": {
+            "idle": "animation/my_wings_idle.json"
+        },
+        "texture": {
+            "tex0": "my_wings_tex"
+        }
+    }
+}

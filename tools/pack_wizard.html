@@ -1,0 +1,1108 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>JM3DSkin V18.0 零门槛皮肤包生成向导 (4.6.0 / api_version: 9)</title>
+<style>
+  :root {
+    --bg: #0f141c;
+    --panel: #161d28;
+    --panel-2: #1c2533;
+    --border: #2a3547;
+    --text: #e6edf7;
+    --muted: #8b9bb4;
+    --accent: #38bdf8;
+    --accent-2: #22c55e;
+    --warn: #f59e0b;
+    --danger: #ef4444;
+    --mono: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+  }
+  * { box-sizing: border-box; }
+  body {
+    margin: 0;
+    background: var(--bg);
+    color: var(--text);
+    font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", "Microsoft YaHei", sans-serif;
+    line-height: 1.5;
+  }
+  header {
+    border-bottom: 1px solid var(--border);
+    background: var(--panel);
+    padding: 16px 24px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 16px;
+    flex-wrap: wrap;
+  }
+  header h1 {
+    margin: 0;
+    font-size: 18px;
+    font-weight: 600;
+    letter-spacing: 0.2px;
+  }
+  header .sub {
+    color: var(--muted);
+    font-size: 13px;
+  }
+  .tabs {
+    display: flex;
+    gap: 8px;
+  }
+  .tab-btn {
+    background: var(--panel-2);
+    color: var(--muted);
+    border: 1px solid var(--border);
+    padding: 8px 14px;
+    border-radius: 6px;
+    cursor: pointer;
+    font-size: 13px;
+    font-weight: 500;
+  }
+  .tab-btn.active {
+    background: var(--accent);
+    color: #08121d;
+    border-color: var(--accent);
+    font-weight: 600;
+  }
+  main {
+    max-width: 1240px;
+    margin: 0 auto;
+    padding: 20px 24px 48px;
+  }
+  .tab-pane { display: none; }
+  .tab-pane.active { display: block; }
+  .grid-2 {
+    display: grid;
+    grid-template-columns: 1.1fr 0.9fr;
+    gap: 20px;
+  }
+  @media (max-width: 960px) {
+    .grid-2 { grid-template-columns: 1fr; }
+  }
+  .card {
+    background: var(--panel);
+    border: 1px solid var(--border);
+    border-radius: 8px;
+    padding: 16px;
+    margin-bottom: 16px;
+  }
+  .card h2 {
+    margin: 0 0 12px;
+    font-size: 15px;
+    font-weight: 600;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
+  }
+  .form-grid {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 12px;
+  }
+  .form-full { grid-column: 1 / -1; }
+  label {
+    display: block;
+    font-size: 12px;
+    color: var(--muted);
+    margin-bottom: 4px;
+  }
+  input, select, textarea {
+    width: 100%;
+    background: var(--bg);
+    color: var(--text);
+    border: 1px solid var(--border);
+    border-radius: 6px;
+    padding: 8px 10px;
+    font-size: 13px;
+    font-family: inherit;
+  }
+  textarea.code {
+    font-family: var(--mono);
+    font-size: 12px;
+    min-height: 150px;
+    resize: vertical;
+  }
+  .btn {
+    background: var(--panel-2);
+    color: var(--text);
+    border: 1px solid var(--border);
+    border-radius: 6px;
+    padding: 7px 12px;
+    font-size: 12px;
+    cursor: pointer;
+    font-weight: 500;
+  }
+  .btn:hover { border-color: var(--accent); }
+  .btn-primary {
+    background: var(--accent);
+    color: #08121d;
+    border-color: var(--accent);
+    font-weight: 600;
+  }
+  .btn-success {
+    background: var(--accent-2);
+    color: #06180d;
+    border-color: var(--accent-2);
+    font-weight: 600;
+  }
+  .btn-danger {
+    background: transparent;
+    color: var(--danger);
+    border-color: #5c2328;
+  }
+  .item-box {
+    background: var(--panel-2);
+    border: 1px solid var(--border);
+    border-radius: 6px;
+    padding: 12px;
+    margin-bottom: 10px;
+  }
+  .item-head {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    margin-bottom: 8px;
+    font-size: 13px;
+    font-weight: 600;
+  }
+  .badge {
+    display: inline-block;
+    padding: 2px 8px;
+    border-radius: 999px;
+    font-size: 11px;
+    font-family: var(--mono);
+    background: #132c42;
+    color: var(--accent);
+    border: 1px solid #1f4d73;
+  }
+  .status-err { color: var(--danger); font-size: 12px; margin-top: 4px; }
+  .status-ok { color: var(--accent-2); font-size: 12px; margin-top: 4px; }
+  .status-warn { color: var(--warn); font-size: 12px; margin-top: 4px; }
+  .row-actions { display: flex; gap: 8px; flex-wrap: wrap; }
+</style>
+</head>
+<body>
+<header>
+  <div>
+    <h1>JM3DSkin V18.0 零门槛皮肤包生成向导 (4.6.0 / api_version: 9)</h1>
+    <div class="sub">纯离线单文件工具 · 双哈希自动注册 · 100% 匹配 common/schema.py 校验规则</div>
+  </div>
+  <div class="tabs">
+    <button class="tab-btn active" data-tab="wizard">皮肤包生成向导</button>
+    <button class="tab-btn" data-tab="hash">双哈希计算器</button>
+    <button class="tab-btn" data-tab="merger">多骨骼包合并器</button>
+  </div>
+</header>
+
+<main>
+  <!-- TAB 1: PACK WIZARD -->
+  <section id="tab-wizard" class="tab-pane active">
+    <div class="grid-2">
+      <div>
+        <div class="card">
+          <h2>1. 基础信息</h2>
+          <div class="form-grid">
+            <div>
+              <label>包 ID (pack_id，3-48位小写字母/数字/_.-)</label>
+              <input id="pack_id" value="my_custom_skinpack" />
+              <div id="pack_id_status"></div>
+            </div>
+            <div>
+              <label>显示名称 (name)</label>
+              <input id="pack_name" value="我的自定义 3D 皮肤包" />
+            </div>
+            <div>
+              <label>作者 (author)</label>
+              <input id="pack_author" value="SkinCreator" />
+            </div>
+            <div>
+              <label>版本号 (version)</label>
+              <input id="pack_version" value="1.0.0" />
+            </div>
+            <div>
+              <label>默认分类 (category)</label>
+              <select id="pack_category">
+                <option value="character">character (角色)</option>
+                <option value="anime">anime (二次元)</option>
+                <option value="mecha">mecha (机甲)</option>
+                <option value="fantasy">fantasy (奇幻)</option>
+                <option value="animal">animal (动物)</option>
+                <option value="meme">meme (整活)</option>
+                <option value="custom">custom (自定义)</option>
+              </select>
+            </div>
+            <div>
+              <label>包图标路径 (icon，可选)</label>
+              <input id="pack_icon" value="textures/mypack/pack_icon" />
+            </div>
+            <div class="form-full">
+              <label>简介 (description)</label>
+              <input id="pack_desc" value="纯资源包零代码导入 JM3DSkin 的 3D 皮肤包。" />
+            </div>
+          </div>
+        </div>
+
+        <div class="card">
+          <h2>
+            <span>2. 皮肤列表 (skins)</span>
+            <button class="btn btn-primary" onclick="addSkin()">+ 添加皮肤</button>
+          </h2>
+          <div id="skins_list"></div>
+        </div>
+
+        <div class="card">
+          <h2>
+            <span>3. 饰品挂件 (accessories)</span>
+            <button class="btn" onclick="addAccessory()">+ 添加饰品</button>
+          </h2>
+          <div id="accs_list"></div>
+        </div>
+
+        <div class="card">
+          <h2>
+            <span>4. 自定义动作 (emotes)</span>
+            <button class="btn" onclick="addEmote()">+ 添加动作</button>
+          </h2>
+          <div id="emotes_list"></div>
+        </div>
+      </div>
+
+      <div>
+        <div class="card">
+          <h2>
+            <span>导出与下载</span>
+            <div class="row-actions">
+              <button class="btn" onclick="regenUuids()">重新生成 UUIDv4</button>
+              <button class="btn btn-success" onclick="downloadZip()">打包下载 .zip 骨架</button>
+            </div>
+          </h2>
+          <div style="font-size:12px;color:var(--muted);">
+            下载的 ZIP 包含完整目录骨架（<code>manifest.json</code>、<code>texts/zh_CN.lang</code>、<code>modconfigs/jm3dskin_packs/&lt;pack_id&gt;.json</code>），放入贴图与模型后即可用 <code>validate_skin_pack.py</code> 校验。
+          </div>
+        </div>
+
+        <div class="card">
+          <h2>
+            <span>实时合规检查 (Compliance Linter)</span>
+          </h2>
+          <div id="linter_out" style="font-size:12px;"></div>
+        </div>
+
+        <div class="card">
+          <h2>
+            <span>texts/zh_CN.lang (双哈希自动注册)</span>
+            <button class="btn" onclick="copyOut('out_lang')">复制</button>
+          </h2>
+          <textarea id="out_lang" class="code" readonly style="min-height:90px;"></textarea>
+        </div>
+
+        <div class="card">
+          <h2>
+            <span>modconfigs/jm3dskin_packs/&lt;pack_id&gt;.json</span>
+            <button class="btn" onclick="copyOut('out_config')">复制</button>
+          </h2>
+          <textarea id="out_config" class="code" readonly style="min-height:240px;"></textarea>
+        </div>
+
+        <div class="card">
+          <h2>
+            <span>manifest.json</span>
+            <button class="btn" onclick="copyOut('out_manifest')">复制</button>
+          </h2>
+          <textarea id="out_manifest" class="code" readonly style="min-height:170px;"></textarea>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- TAB 2: DUAL HASH CALCULATOR -->
+  <section id="tab-hash" class="tab-pane">
+    <div class="card" style="max-width:720px;">
+      <h2>双哈希槽位计算器 (100% 匹配 common/schema.py)</h2>
+      <label>输入 pack_id (^[a-z0-9_.-]{3,48}$)</label>
+      <input id="calc_pack_id" value="jm3dskin_builtin_demo" oninput="updateHashCalc()" />
+      <div id="calc_status"></div>
+      <div style="margin-top:12px;">
+        <label>生成结果（复制到你的资源包 texts/zh_CN.lang）</label>
+        <textarea id="calc_out" class="code" readonly style="min-height:90px;"></textarea>
+      </div>
+    </div>
+  </section>
+
+  <!-- TAB 3: MULTI SKELETON MERGER -->
+  <section id="tab-merger" class="tab-pane">
+    <div class="card">
+      <h2>多骨骼包合并器 (可选：合并为单包省位 / 冲突检测)</h2>
+      <p style="font-size:13px;color:var(--muted);margin-top:0;">
+        网易 3.10 引擎支持多个纯资源包的 <code>models/netease_models.json</code> <strong>原生自动合并</strong>（注意 <code>models/netease_models/*.json</code> 不会被加载）。本工具作为可选辅助，可将多个 <code>netease_models.json</code> 合并为单包省位，并自动检测重名模型键冲突。
+      </p>
+      <div class="row-actions" style="margin-bottom:12px;">
+        <input type="file" id="merge_files" multiple accept=".json" style="max-width:340px;" onchange="handleMergeFiles(event)" />
+        <button class="btn btn-primary" onclick="runMerge()">合并 JSON</button>
+        <button class="btn btn-success" onclick="downloadMergedJson()">下载 netease_models.json</button>
+        <button class="btn" onclick="copyOut('merge_out')">复制结果</button>
+      </div>
+      <div id="merge_status"></div>
+      <div class="grid-2" style="margin-top:12px;">
+        <div>
+          <label>已加载的源文件预览 / 或手动粘贴多个 JSON（用 --- 分隔）</label>
+          <textarea id="merge_input" class="code" style="min-height:280px;" placeholder='{"model_a": {...}}&#10;---&#10;{"model_b": {...}}'></textarea>
+        </div>
+        <div>
+          <label>合并后的 models/netease_models.json</label>
+          <textarea id="merge_out" class="code" readonly style="min-height:280px;"></textarea>
+        </div>
+      </div>
+    </div>
+  </section>
+</main>
+
+<script>
+// Tab switching
+document.querySelectorAll('.tab-btn').forEach(btn => {
+  btn.addEventListener('click', () => {
+    document.querySelectorAll('.tab-btn').forEach(b => b.classList.remove('active'));
+    document.querySelectorAll('.tab-pane').forEach(p => p.classList.remove('active'));
+    btn.classList.add('active');
+    document.getElementById('tab-' + btn.dataset.tab).classList.add('active');
+  });
+});
+
+// Exact match of JM3DSkinScripts/common/schema.py compute_dual_hash_slots
+function computeDualHashSlots(packId) {
+  const bytes = new TextEncoder().encode(packId);
+  let h1 = 0x811C9DC5 >>> 0;
+  let h2 = 0x9E3779B9 >>> 0;
+  for (let i = 0; i < bytes.length; i++) {
+    const b = bytes[i] & 0xFF;
+    h1 = Math.imul((h1 ^ b) >>> 0, 0x01000193) >>> 0;
+    h2 = Math.imul((h2 ^ b) >>> 0, 0x85EBCA6B) >>> 0;
+  }
+  h2 = (h2 ^ (h2 >>> 13)) >>> 0;
+  const s1 = String(h1 & 1023).padStart(4, '0');
+  const s2 = String(h2 & 1023).padStart(4, '0');
+  return [s1, s2];
+}
+
+function uuidv4() {
+  if (window.crypto && crypto.randomUUID) return crypto.randomUUID();
+  return 'xxxxxxxx-xxxx-4xxx-yxxx-xxxxxxxxxxxx'.replace(/[xy]/g, c => {
+    const r = Math.random() * 16 | 0;
+    const v = c === 'x' ? r : (r & 0x3 | 0x8);
+    return v.toString(16);
+  });
+}
+
+let headerUuid = uuidv4();
+let moduleUuid = uuidv4();
+
+function regenUuids() {
+  headerUuid = uuidv4();
+  moduleUuid = uuidv4();
+  renderOutputs();
+}
+
+const state = {
+  skins: [
+    {
+      skin_id: 'demo_anime_girl',
+      name: '示例动漫角色',
+      engine: 'skeleton',
+      geometry: '',
+      texture: '',
+      model_name: 'my_anime_model',
+      bone_aliases: {
+        root: 'Hips',
+        waist: 'Hips',
+        body: 'Spine',
+        head: 'Head',
+        leftArm: 'LeftArm',
+        rightArm: 'RightArm',
+        leftLeg: 'LeftUpLeg',
+        rightLeg: 'RightUpLeg',
+        leftItem: 'LeftHand',
+        rightItem: 'RightHand'
+      },
+      scale: 1.0
+    }
+  ],
+  accessories: [],
+  emotes: []
+};
+
+const BONE_PRESETS = {
+  vrm: {
+    root: 'Root',
+    waist: 'Hips',
+    body: 'Spine',
+    head: 'Head',
+    leftArm: 'LeftUpperArm',
+    rightArm: 'RightUpperArm',
+    leftLeg: 'LeftUpperLeg',
+    rightLeg: 'RightUpperLeg',
+    leftItem: 'LeftHand',
+    rightItem: 'RightHand'
+  },
+  mmd: {
+    root: '全ての親',
+    waist: '下半身',
+    body: '上半身',
+    head: '頭',
+    leftArm: '左腕',
+    rightArm: '右腕',
+    leftLeg: '左足',
+    rightLeg: '右足',
+    leftItem: '左手首',
+    rightItem: '右手首'
+  },
+  mixamo: {
+    root: 'mixamorig:Hips',
+    waist: 'mixamorig:Hips',
+    body: 'mixamorig:Spine',
+    head: 'mixamorig:Head',
+    leftArm: 'mixamorig:LeftArm',
+    rightArm: 'mixamorig:RightArm',
+    leftLeg: 'mixamorig:LeftUpLeg',
+    rightLeg: 'mixamorig:RightUpLeg',
+    leftItem: 'mixamorig:LeftHand',
+    rightItem: 'mixamorig:RightHand'
+  },
+  ue: {
+    root: 'root',
+    waist: 'pelvis',
+    body: 'spine_01',
+    head: 'head',
+    leftArm: 'upperarm_l',
+    rightArm: 'upperarm_r',
+    leftLeg: 'thigh_l',
+    rightLeg: 'thigh_r',
+    leftItem: 'hand_l',
+    rightItem: 'hand_r'
+  },
+  biped: {
+    root: 'Bip001',
+    waist: 'Bip001 Pelvis',
+    body: 'Bip001 Spine',
+    head: 'Bip001 Head',
+    leftArm: 'Bip001 L UpperArm',
+    rightArm: 'Bip001 R UpperArm',
+    leftLeg: 'Bip001 L Thigh',
+    rightLeg: 'Bip001 R Thigh',
+    leftItem: 'Bip001 L Hand',
+    rightItem: 'Bip001 R Hand'
+  }
+};
+
+const CALIBRATED_ITEM_BINDINGS_PRESET = {
+  default: {
+    right: { bone: 'rightItem', offset: [0.0, -0.06, -0.04], rot: [-75.0, 0.0, 0.0], scale: [0.85, 0.85, 0.85] },
+    left: { bone: 'leftItem', offset: [0.0, -0.06, -0.04], rot: [-75.0, 0.0, 0.0], scale: [0.85, 0.85, 0.85] }
+  },
+  sword: { right: { bone: 'rightItem', offset: [0.0, -0.08, -0.06], rot: [-55.0, 0.0, 12.0], scale: [0.95, 0.95, 0.95] } },
+  tool: { right: { bone: 'rightItem', offset: [0.0, -0.08, -0.05], rot: [-60.0, 0.0, 10.0], scale: [0.9, 0.9, 0.9] } },
+  food: { right: { bone: 'rightItem', offset: [0.0, -0.05, -0.05], rot: [-25.0, 15.0, 0.0], scale: [0.65, 0.65, 0.65] } }
+};
+
+function applyItemBindingsPreset(idx) {
+  state.skins[idx].item_bindings = JSON.parse(JSON.stringify(CALIBRATED_ITEM_BINDINGS_PRESET));
+  renderLists();
+}
+
+function addSampleActionRule(idx) {
+  if (!Array.isArray(state.skins[idx].action_rules)) state.skins[idx].action_rules = [];
+  state.skins[idx].action_rules.push({
+    when: { holding_keyword: 'sword', is_moving: true },
+    state: 'hold_sword',
+    upper_body: true,
+    speed: 1.0
+  });
+  renderLists();
+}
+
+function applyBonePreset(idx, kind) {
+  state.skins[idx].bone_aliases = Object.assign({}, BONE_PRESETS[kind] || {});
+  renderLists();
+}
+
+function addSkin() {
+  state.skins.push({
+    skin_id: 'skin_' + (state.skins.length + 1),
+    name: '新皮肤 ' + (state.skins.length + 1),
+    engine: 'bedrock_geo',
+    geometry: 'geometry.mypack_skin_' + (state.skins.length + 1),
+    texture: 'textures/entity/mypack/skin_' + (state.skins.length + 1),
+    model_name: 'mypack_skel_' + (state.skins.length + 1),
+    bone_aliases: {},
+    scale: 1.0
+  });
+  renderLists();
+}
+
+function addAccessory() {
+  const n = state.accessories.length + 1;
+  state.accessories.push({
+    accessory_id: 'acc_' + n,
+    name: '新饰品 ' + n,
+    slot: 'back',
+    engine: 'bedrock_geo',
+    geometry: 'geometry.mypack_acc_' + n,
+    texture: 'textures/entity/mypack/acc_' + n,
+    model_name: 'mypack_acc_' + n,
+    attach_bone: 'body'
+  });
+  renderLists();
+}
+
+function addEmote() {
+  state.emotes.push({
+    emote_id: 'emote_' + (state.emotes.length + 1),
+    name: '新动作 ' + (state.emotes.length + 1),
+    engine: 'both',
+    animation: 'animation.mypack.emote_' + (state.emotes.length + 1),
+    skeleton_anim: 'emote',
+    duration: 1.5,
+    loop: true
+  });
+  renderLists();
+}
+
+function esc(s) {
+  return String(s).replace(/&/g, '&amp;').replace(/"/g, '&quot;').replace(/</g, '&lt;');
+}
+
+const skinJsonErrors = {};
+let lastLintErrs = [];
+
+function updateSkinJsonField(idx, field, expectedType, textareaEl, errId) {
+  const errEl = document.getElementById(errId);
+  try {
+    const parsed = JSON.parse(textareaEl.value);
+    const okType = expectedType === 'array'
+      ? Array.isArray(parsed)
+      : (parsed !== null && typeof parsed === 'object' && !Array.isArray(parsed));
+    if (!okType) {
+      const msg = expectedType === 'array' ? '必须是 JSON 数组 [...]' : '必须是 JSON 对象 {...}（不能为 null 或数组）';
+      skinJsonErrors[errId] = `skins[${idx}].${field} ${msg}`;
+      if (errEl) { errEl.className = 'status-err'; errEl.textContent = msg; }
+      if (textareaEl.style) textareaEl.style.borderColor = 'var(--danger)';
+      renderOutputs();
+      return;
+    }
+    delete skinJsonErrors[errId];
+    if (errEl) { errEl.className = ''; errEl.textContent = ''; }
+    if (textareaEl.style) textareaEl.style.borderColor = '';
+    state.skins[idx][field] = parsed;
+    renderOutputs();
+  } catch (e) {
+    skinJsonErrors[errId] = `skins[${idx}].${field} JSON 语法错误: ${e.message}`;
+    if (errEl) { errEl.className = 'status-err'; errEl.textContent = 'JSON 语法错误: ' + e.message; }
+    if (textareaEl.style) textareaEl.style.borderColor = 'var(--danger)';
+    renderOutputs();
+  }
+}
+
+function parseVersionTuple(verStr) {
+  const parts = String(verStr || '').trim().split('.').map(x => parseInt(x, 10));
+  if (parts.length === 3 && parts.every(n => Number.isInteger(n) && n >= 0)) return parts;
+  if (parts.length >= 1 && parts.length < 3 && parts.every(n => Number.isInteger(n) && n >= 0)) {
+    while (parts.length < 3) parts.push(0);
+    return parts;
+  }
+  return [1, 0, 0];
+}
+
+function renderLists() {
+  Object.keys(skinJsonErrors).forEach(k => delete skinJsonErrors[k]);
+  const sl = document.getElementById('skins_list');
+  sl.innerHTML = state.skins.map((s, i) => `
+    <div class="item-box">
+      <div class="item-head">
+        <span>皮肤 #${i + 1}</span>
+        <button class="btn btn-danger" onclick="state.skins.splice(${i},1);renderLists()">删除</button>
+      </div>
+      <div class="form-grid">
+        <div><label>skin_id</label><input value="${esc(s.skin_id)}" oninput="state.skins[${i}].skin_id=this.value;renderOutputs()"></div>
+        <div><label>名称</label><input value="${esc(s.name)}" oninput="state.skins[${i}].name=this.value;renderOutputs()"></div>
+        <div><label>引擎 (engine)</label>
+          <select onchange="state.skins[${i}].engine=this.value;renderLists()">
+            <option value="bedrock_geo" ${s.engine==='bedrock_geo'?'selected':''}>bedrock_geo (基岩几何体)</option>
+            <option value="skeleton" ${s.engine==='skeleton'?'selected':''}>skeleton (网易骨骼模型)</option>
+          </select>
+        </div>
+        <div><label>默认缩放 (scale)</label><input type="number" step="0.05" min="0.2" max="4" value="${s.scale}" oninput="state.skins[${i}].scale=parseFloat(this.value)||1;renderOutputs()"></div>
+        ${s.engine === 'bedrock_geo' ? `
+          <div><label>geometry 标识符</label><input value="${esc(s.geometry)}" oninput="state.skins[${i}].geometry=this.value;renderOutputs()"></div>
+          <div><label>texture 路径 (无 .png)</label><input value="${esc(s.texture)}" oninput="state.skins[${i}].texture=this.value;renderOutputs()"></div>
+        ` : `
+          <div class="form-full">
+            <label>netease_models.json 中的 model_name</label>
+            <input value="${esc(s.model_name)}" oninput="state.skins[${i}].model_name=this.value;renderOutputs()">
+          </div>
+          <div class="form-full">
+            <label>智能骨骼别名映射 (bone_aliases)</label>
+            <div class="row-actions" style="margin-bottom:6px;">
+              <button class="btn" onclick="applyBonePreset(${i},'vrm')">VRM</button>
+              <button class="btn" onclick="applyBonePreset(${i},'mmd')">MMD 日文</button>
+              <button class="btn" onclick="applyBonePreset(${i},'mixamo')">Mixamo</button>
+              <button class="btn" onclick="applyBonePreset(${i},'ue')">UE Mannequin</button>
+              <button class="btn" onclick="applyBonePreset(${i},'biped')">3ds Max Biped</button>
+            </div>
+            <textarea class="code" style="min-height:70px;" oninput="updateSkinJsonField(${i},'bone_aliases','object',this,'err_bone_${i}')">${esc(JSON.stringify(s.bone_aliases || {}))}</textarea>
+            <div id="err_bone_${i}"></div>
+          </div>
+        `}
+        <div><label>材质 (material)</label>
+          <select onchange="state.skins[${i}].material=this.value;renderOutputs()">
+            <option value="" ${!s.material?'selected':''}>默认</option>
+            <option value="jm3dskin_skeleton_emissive" ${s.material==='jm3dskin_skeleton_emissive'?'selected':''}>jm3dskin_skeleton_emissive (动漫自发光)</option>
+            <option value="jm3dskin_skeleton_alpha_nocull" ${s.material==='jm3dskin_skeleton_alpha_nocull'?'selected':''}>jm3dskin_skeleton_alpha_nocull</option>
+            <option value="jm3dskin_skeleton_nocull" ${s.material==='jm3dskin_skeleton_nocull'?'selected':''}>jm3dskin_skeleton_nocull</option>
+            <option value="jm3dskin_skeleton_translucent" ${s.material==='jm3dskin_skeleton_translucent'?'selected':''}>jm3dskin_skeleton_translucent</option>
+          </select>
+        </div>
+        <div><label>被抱起高度 (carried_height)</label><input type="number" step="0.05" value="${s.carried_height||''}" placeholder="1.75" oninput="state.skins[${i}].carried_height=this.value?parseFloat(this.value):undefined;renderOutputs()"></div>
+        <div><label>展示动作 (showcase.preview_anim)</label><input value="${esc((s.showcase&&s.showcase.preview_anim)||'')}" placeholder="idle" oninput="state.skins[${i}].showcase=Object.assign({},state.skins[${i}].showcase,{preview_anim:this.value});renderOutputs()"></div>
+        <div><label>展示图 (card_bg / card_cover)</label><input value="${esc((s.showcase&&s.showcase.card_bg)||'')}" placeholder="card_bg 路径" oninput="state.skins[${i}].showcase=Object.assign({},state.skins[${i}].showcase,{card_bg:this.value});renderOutputs()"></div>
+        <div><label>真实第一人称 FOV (first_person_config.fov)</label><input type="number" step="1" value="${(s.first_person_config&&s.first_person_config.fov)||0}" oninput="state.skins[${i}].first_person_config=Object.assign({tfp_offset:[0,0,0],fp_hide_bones:['head'],fp_arm_offset:[0,0,0]},state.skins[${i}].first_person_config,{fov:parseFloat(this.value)||0});renderOutputs()"></div>
+        <div><label>元数据标签 (meta.tags 逗号分隔)</label><input value="${esc(((s.meta&&s.meta.tags)||[]).join(','))}" placeholder="anime,vrm" oninput="state.skins[${i}].meta=Object.assign({},state.skins[${i}].meta,{tags:this.value.split(',').map(x=>x.trim()).filter(Boolean)});renderOutputs()"></div>
+        <div class="form-full">
+          <label>手持物品绑定 (item_bindings) <button class="btn" style="padding:2px 8px;margin-left:6px;" onclick="applyItemBindingsPreset(${i})">填充校准预设</button></label>
+          <textarea class="code" style="min-height:56px;" oninput="updateSkinJsonField(${i},'item_bindings','object',this,'err_item_${i}')">${esc(JSON.stringify(s.item_bindings || {}))}</textarea>
+          <div id="err_item_${i}"></div>
+        </div>
+        <div class="form-full">
+          <label>条件动作规则 (action_rules) <button class="btn" style="padding:2px 8px;margin-left:6px;" onclick="addSampleActionRule(${i})">+ 添加持剑示例规则</button></label>
+          <textarea class="code" style="min-height:56px;" oninput="updateSkinJsonField(${i},'action_rules','array',this,'err_rule_${i}')">${esc(JSON.stringify(s.action_rules || []))}</textarea>
+          <div id="err_rule_${i}"></div>
+        </div>
+      </div>
+    </div>
+  `).join('');
+
+  const al = document.getElementById('accs_list');
+  al.innerHTML = state.accessories.map((a, i) => `
+    <div class="item-box">
+      <div class="item-head">
+        <span>饰品 #${i + 1}</span>
+        <button class="btn btn-danger" onclick="state.accessories.splice(${i},1);renderLists()">删除</button>
+      </div>
+      <div class="form-grid">
+        <div><label>accessory_id</label><input value="${esc(a.accessory_id)}" oninput="state.accessories[${i}].accessory_id=this.value;renderOutputs()"></div>
+        <div><label>名称</label><input value="${esc(a.name)}" oninput="state.accessories[${i}].name=this.value;renderOutputs()"></div>
+        <div><label>引擎 (engine)</label>
+          <select onchange="state.accessories[${i}].engine=this.value;renderLists()">
+            <option value="bedrock_geo" ${(a.engine||'bedrock_geo')==='bedrock_geo'?'selected':''}>bedrock_geo (基岩几何体)</option>
+            <option value="skeleton" ${a.engine==='skeleton'?'selected':''}>skeleton (网易骨骼模型)</option>
+          </select>
+        </div>
+        <div><label>槽位 (slot)</label>
+          <select onchange="state.accessories[${i}].slot=this.value;renderOutputs()">
+            ${['head_top','face','back','waist','left_hand','right_hand','shoulder_l','shoulder_r'].map(sl => `<option value="${sl}" ${a.slot===sl?'selected':''}>${sl}</option>`).join('')}
+          </select>
+        </div>
+        <div><label>挂接骨骼 (attach_bone)</label><input value="${esc(a.attach_bone)}" oninput="state.accessories[${i}].attach_bone=this.value;renderOutputs()"></div>
+        ${(a.engine||'bedrock_geo') === 'bedrock_geo' ? `
+          <div><label>geometry</label><input value="${esc(a.geometry||'')}" oninput="state.accessories[${i}].geometry=this.value;renderOutputs()"></div>
+          <div class="form-full"><label>texture</label><input value="${esc(a.texture||'')}" oninput="state.accessories[${i}].texture=this.value;renderOutputs()"></div>
+        ` : `
+          <div><label>netease_models.json 中的 model_name</label><input value="${esc(a.model_name||'')}" oninput="state.accessories[${i}].model_name=this.value;renderOutputs()"></div>
+        `}
+      </div>
+    </div>
+  `).join('');
+
+  const el = document.getElementById('emotes_list');
+  el.innerHTML = state.emotes.map((e, i) => `
+    <div class="item-box">
+      <div class="item-head">
+        <span>动作 #${i + 1}</span>
+        <button class="btn btn-danger" onclick="state.emotes.splice(${i},1);renderLists()">删除</button>
+      </div>
+      <div class="form-grid">
+        <div><label>emote_id</label><input value="${esc(e.emote_id)}" oninput="state.emotes[${i}].emote_id=this.value;renderOutputs()"></div>
+        <div><label>名称</label><input value="${esc(e.name)}" oninput="state.emotes[${i}].name=this.value;renderOutputs()"></div>
+        <div><label>支持引擎</label>
+          <select onchange="state.emotes[${i}].engine=this.value;renderOutputs()">
+            <option value="both" ${e.engine==='both'?'selected':''}>both</option>
+            <option value="bedrock_geo" ${e.engine==='bedrock_geo'?'selected':''}>bedrock_geo</option>
+            <option value="skeleton" ${e.engine==='skeleton'?'selected':''}>skeleton</option>
+          </select>
+        </div>
+        <div><label>时长 (秒)</label><input type="number" step="0.1" value="${e.duration}" oninput="state.emotes[${i}].duration=parseFloat(this.value)||1;renderOutputs()"></div>
+        <div><label>Bedrock animation</label><input value="${esc(e.animation)}" oninput="state.emotes[${i}].animation=this.value;renderOutputs()"></div>
+        <div><label>Skeleton anim</label><input value="${esc(e.skeleton_anim)}" oninput="state.emotes[${i}].skeleton_anim=this.value;renderOutputs()"></div>
+        <div class="form-full">
+          <label style="display:flex;align-items:center;gap:8px;cursor:pointer;">
+            <input type="checkbox" style="width:auto;" ${e.loop?'checked':''} onchange="state.emotes[${i}].loop=this.checked;renderOutputs()">
+            <span>循环播放 (loop)</span>
+          </label>
+        </div>
+      </div>
+    </div>
+  `).join('');
+
+  renderOutputs();
+}
+
+function renderOutputs() {
+  const pid = document.getElementById('pack_id').value.trim();
+  const valid = /^[a-z0-9_.-]{3,48}$/.test(pid);
+  const st = document.getElementById('pack_id_status');
+  if (!valid) {
+    st.className = 'status-err';
+    st.textContent = 'pack_id 必须为 3-48 位小写字母、数字、_、. 或 -';
+  } else {
+    const [s1, s2] = computeDualHashSlots(pid);
+    st.className = 'status-ok';
+    st.textContent = `有效 · 双哈希槽位 h1.${s1} / h2.${s2}`;
+    document.getElementById('out_lang').value =
+      `jm3dskin.h1.${s1}=${pid}\njm3dskin.h2.${s2}=${pid}\npack.name=${document.getElementById('pack_name').value}\npack.description=${document.getElementById('pack_desc').value}\n`;
+  }
+
+  const cat = document.getElementById('pack_category').value;
+  const cfg = {
+    schema_version: 1,
+    pack_id: pid,
+    name: document.getElementById('pack_name').value,
+    author: document.getElementById('pack_author').value,
+    version: document.getElementById('pack_version').value,
+    description: document.getElementById('pack_desc').value,
+    category: cat,
+    icon: document.getElementById('pack_icon').value,
+    skins: state.skins.map(s => {
+      const entry = s.engine === 'skeleton'
+        ? {
+            skin_id: s.skin_id, name: s.name, engine: 'skeleton', category: cat,
+            scale: s.scale, model_name: s.model_name,
+            animations: { idle: 'idle', walk: 'walk', run: 'run', emote: 'wave' }
+          }
+        : {
+            skin_id: s.skin_id, name: s.name, engine: 'bedrock_geo', category: cat,
+            scale: s.scale, geometry: s.geometry, texture: s.texture,
+            material: 'entity_alphatest', preview_texture: s.texture
+          };
+      if (s.engine === 'skeleton' && s.bone_aliases && Object.keys(s.bone_aliases).length) {
+        entry.bone_aliases = s.bone_aliases;
+      }
+      if (s.material) entry.material = s.material;
+      if (typeof s.carried_height === 'number' && s.carried_height > 0) entry.carried_height = s.carried_height;
+      if (s.first_person_config && Object.keys(s.first_person_config).length) entry.first_person_config = s.first_person_config;
+      if (s.showcase && Object.keys(s.showcase).some(k => s.showcase[k])) entry.showcase = s.showcase;
+      if (s.meta && Object.keys(s.meta).length) entry.meta = s.meta;
+      if (s.item_bindings && Object.keys(s.item_bindings).length) entry.item_bindings = s.item_bindings;
+      if (Array.isArray(s.action_rules) && s.action_rules.length) entry.action_rules = s.action_rules;
+      return entry;
+    }),
+    accessories: state.accessories.map(a => {
+      const aeng = a.engine || 'bedrock_geo';
+      return aeng === 'skeleton'
+        ? {
+            accessory_id: a.accessory_id, name: a.name, slot: a.slot,
+            engine: 'skeleton', model_name: a.model_name || '', attach_bone: a.attach_bone
+          }
+        : {
+            accessory_id: a.accessory_id, name: a.name, slot: a.slot,
+            engine: 'bedrock_geo', geometry: a.geometry, texture: a.texture,
+            attach_bone: a.attach_bone
+          };
+    }),
+    emotes: state.emotes
+  };
+  document.getElementById('out_config').value = JSON.stringify(cfg, null, 4);
+
+  const verTuple = parseVersionTuple(document.getElementById('pack_version').value);
+  const manifest = {
+    format_version: 2,
+    header: {
+      name: document.getElementById('pack_name').value,
+      description: document.getElementById('pack_desc').value,
+      uuid: headerUuid,
+      version: verTuple,
+      min_engine_version: [1, 18, 0]
+    },
+    modules: [
+      {
+        description: document.getElementById('pack_desc').value,
+        type: 'resources',
+        uuid: moduleUuid,
+        version: verTuple
+      }
+    ]
+  };
+  document.getElementById('out_manifest').value = JSON.stringify(manifest, null, 4);
+
+  // Live Compliance Linter
+  const lintErrs = [];
+  if (!valid) lintErrs.push('pack_id 不符合 ^[a-z0-9_.-]{3,48}$');
+  if (!document.getElementById('pack_name').value.trim()) lintErrs.push('name 不能为空');
+  if (!document.getElementById('pack_author').value.trim()) lintErrs.push('author 不能为空');
+  const seenSids = new Set();
+  state.skins.forEach((s, i) => {
+    if (!/^[a-z0-9_.-]{2,48}$/.test(s.skin_id)) lintErrs.push(`skins[${i}].skin_id 格式无效`);
+    if (seenSids.has(s.skin_id)) lintErrs.push(`skins[${i}].skin_id 重复: ${s.skin_id}`);
+    seenSids.add(s.skin_id);
+    if (s.engine === 'bedrock_geo') {
+      if (!(s.geometry || '').trim()) lintErrs.push(`skins[${i}].geometry 不能为空`);
+      if (!(s.texture || '').trim()) lintErrs.push(`skins[${i}].texture 不能为空`);
+      if (/[A-Z]/.test(s.texture || '')) lintErrs.push(`skins[${i}].texture 含大写字母，网易 3.10 要求纯小写路径`);
+      if (/\\/.test(s.texture || '')) lintErrs.push(`skins[${i}].texture 含反斜杠，必须使用 /`);
+    } else if (s.engine === 'skeleton') {
+      if (!(s.model_name || '').trim()) lintErrs.push(`skins[${i}].model_name 不能为空`);
+    }
+  });
+  state.accessories.forEach((a, i) => {
+    if (!/^[a-z0-9_.-]{2,48}$/.test(a.accessory_id)) lintErrs.push(`accessories[${i}].accessory_id 格式无效`);
+    const aeng = a.engine || 'bedrock_geo';
+    if (aeng === 'bedrock_geo') {
+      if (!(a.geometry || '').trim()) lintErrs.push(`accessories[${i}].geometry 不能为空`);
+      if (!(a.texture || '').trim()) lintErrs.push(`accessories[${i}].texture 不能为空`);
+      if (/[A-Z]/.test(a.texture || '')) lintErrs.push(`accessories[${i}].texture 含大写字母`);
+    } else if (!(a.model_name || '').trim()) {
+      lintErrs.push(`accessories[${i}].model_name 不能为空`);
+    }
+  });
+  state.emotes.forEach((e, i) => {
+    if (!/^[a-z0-9_.-]{2,48}$/.test(e.emote_id)) lintErrs.push(`emotes[${i}].emote_id 格式无效`);
+  });
+  Object.values(skinJsonErrors).forEach(msg => lintErrs.push(msg));
+  lastLintErrs = lintErrs;
+  const lo = document.getElementById('linter_out');
+  if (lintErrs.length) {
+    lo.innerHTML = lintErrs.map(e => `<div class="status-err">✗ ${esc(e)}</div>`).join('');
+  } else {
+    lo.innerHTML = '<div class="status-ok">✓ 所有字段、ID 格式、路径规范与双哈希均通过合规检查</div>';
+  }
+}
+
+['pack_id','pack_name','pack_author','pack_version','pack_category','pack_icon','pack_desc'].forEach(id => {
+  document.getElementById(id).addEventListener('input', renderOutputs);
+});
+
+function copyOut(id) {
+  const el = document.getElementById(id);
+  if (el.focus) el.focus();
+  if (el.select) el.select();
+  if (el.setSelectionRange) el.setSelectionRange(0, el.value.length);
+  if (typeof navigator !== 'undefined' && navigator.clipboard && navigator.clipboard.writeText) {
+    navigator.clipboard.writeText(el.value).catch(() => {
+      try { document.execCommand('copy'); } catch (_) {}
+    });
+  } else {
+    try { document.execCommand('copy'); } catch (_) {}
+  }
+}
+
+function updateHashCalc() {
+  const pid = document.getElementById('calc_pack_id').value.trim();
+  const st = document.getElementById('calc_status');
+  if (!/^[a-z0-9_.-]{3,48}$/.test(pid)) {
+    st.className = 'status-err';
+    st.textContent = 'pack_id 格式无效（需 3-48 位小写字母/数字/_.-）';
+    document.getElementById('calc_out').value = '';
+    return;
+  }
+  const [s1, s2] = computeDualHashSlots(pid);
+  st.className = 'status-ok';
+  st.textContent = `计算成功：h1=${s1}, h2=${s2}`;
+  document.getElementById('calc_out').value = `jm3dskin.h1.${s1}=${pid}\njm3dskin.h2.${s2}=${pid}`;
+}
+
+// Multi-Skeleton-RP Merger
+function handleMergeFiles(evt) {
+  const files = Array.from(evt.target.files || []);
+  if (!files.length) return;
+  Promise.all(files.map(f => f.text())).then(texts => {
+    document.getElementById('merge_input').value = texts.join('\n---\n');
+    runMerge();
+  });
+}
+
+function runMerge() {
+  const raw = document.getElementById('merge_input').value.trim();
+  const st = document.getElementById('merge_status');
+  if (!raw) {
+    st.className = 'status-warn';
+    st.textContent = '请先选择多个 netease_models.json 文件或粘贴内容。';
+    return;
+  }
+  const chunks = raw.split(/\r?\n---\r?\n/);
+  const merged = {};
+  const conflicts = [];
+  for (let i = 0; i < chunks.length; i++) {
+    const txt = chunks[i].trim();
+    if (!txt) continue;
+    try {
+      const obj = JSON.parse(txt);
+      if (!obj || typeof obj !== 'object' || Array.isArray(obj)) {
+        st.className = 'status-err';
+        st.textContent = `第 ${i + 1} 段 JSON 必须是对象（不能是 null 或数组）`;
+        return;
+      }
+      for (const k of Object.keys(obj)) {
+        if (Object.prototype.hasOwnProperty.call(merged, k)) {
+          conflicts.push(k);
+        }
+        merged[k] = obj[k];
+      }
+    } catch (e) {
+      st.className = 'status-err';
+      st.textContent = `第 ${i + 1} 段 JSON 解析失败: ${e.message}`;
+      return;
+    }
+  }
+  document.getElementById('merge_out').value = JSON.stringify(merged, null, 4);
+  if (conflicts.length) {
+    st.className = 'status-warn';
+    st.textContent = `合并完成，共 ${Object.keys(merged).length} 个模型键。注意发现重名键覆盖: ${conflicts.join(', ')}`;
+  } else {
+    st.className = 'status-ok';
+    st.textContent = `合并成功！共 ${Object.keys(merged).length} 个模型键，无键名冲突。`;
+  }
+}
+
+function downloadMergedJson() {
+  const content = document.getElementById('merge_out').value;
+  if (!content) return;
+  const blob = new Blob([content], { type: 'application/json;charset=utf-8' });
+  const a = document.createElement('a');
+  a.href = URL.createObjectURL(blob);
+  a.download = 'netease_models.json';
+  a.click();
+}
+
+// Pure-JS STORE ZIP Builder (CRC32 + local/central headers)
+const CRC_TABLE = (() => {
+  const t = new Uint32Array(256);
+  for (let i = 0; i < 256; i++) {
+    let c = i;
+    for (let k = 0; k < 8; k++) c = (c & 1) ? (0xEDB88320 ^ (c >>> 1)) : (c >>> 1);
+    t[i] = c >>> 0;
+  }
+  return t;
+})();
+
+function crc32(buf) {
+  let c = 0xFFFFFFFF;
+  for (let i = 0; i < buf.length; i++) c = CRC_TABLE[(c ^ buf[i]) & 0xFF] ^ (c >>> 8);
+  return (c ^ 0xFFFFFFFF) >>> 0;
+}
+
+function buildZip(entries) {
+  const enc = new TextEncoder();
+  const localParts = [];
+  const centralParts = [];
+  let offset = 0;
+
+  const now = new Date();
+  const year = Math.max(1980, now.getFullYear());
+  const dosTime = ((now.getHours() & 0x1F) << 11) | ((now.getMinutes() & 0x3F) << 5) | ((now.getSeconds() >> 1) & 0x1F);
+  const dosDate = (((year - 1980) & 0x7F) << 9) | (((now.getMonth() + 1) & 0x0F) << 5) | (now.getDate() & 0x1F);
+  const UTF8_FLAG = 0x0800;
+
+  for (const { name, data } of entries) {
+    const nameBytes = enc.encode(name);
+    const body = typeof data === 'string' ? enc.encode(data) : data;
+    const crc = crc32(body);
+
+    const lh = new Uint8Array(30 + nameBytes.length);
+    const lv = new DataView(lh.buffer);
+    lv.setUint32(0, 0x04034B50, true);
+    lv.setUint16(4, 20, true);
+    lv.setUint16(6, UTF8_FLAG, true);
+    lv.setUint16(8, 0, true);
+    lv.setUint16(10, dosTime, true);
+    lv.setUint16(12, dosDate, true);
+    lv.setUint32(14, crc, true);
+    lv.setUint32(18, body.length, true);
+    lv.setUint32(22, body.length, true);
+    lv.setUint16(26, nameBytes.length, true);
+    lh.set(nameBytes, 30);
+    localParts.push(lh, body);
+
+    const ch = new Uint8Array(46 + nameBytes.length);
+    const cv = new DataView(ch.buffer);
+    cv.setUint32(0, 0x02014B50, true);
+    cv.setUint16(4, 20, true);
+    cv.setUint16(6, 20, true);
+    cv.setUint16(8, UTF8_FLAG, true);
+    cv.setUint16(10, 0, true);
+    cv.setUint16(12, dosTime, true);
+    cv.setUint16(14, dosDate, true);
+    cv.setUint32(16, crc, true);
+    cv.setUint32(20, body.length, true);
+    cv.setUint32(24, body.length, true);
+    cv.setUint16(28, nameBytes.length, true);
+    cv.setUint32(42, offset, true);
+    ch.set(nameBytes, 46);
+    centralParts.push(ch);
+
+    offset += lh.length + body.length;
+  }
+
+  let cdSize = 0;
+  for (const c of centralParts) cdSize += c.length;
+  const eocd = new Uint8Array(22);
+  const ev = new DataView(eocd.buffer);
+  ev.setUint32(0, 0x06054B50, true);
+  ev.setUint16(8, entries.length, true);
+  ev.setUint16(10, entries.length, true);
+  ev.setUint32(12, cdSize, true);
+  ev.setUint32(16, offset, true);
+
+  return new Blob([...localParts, ...centralParts, eocd], { type: 'application/zip' });
+}
+
+function downloadZip() {
+  renderOutputs();
+  const pid = document.getElementById('pack_id').value.trim();
+  if (!/^[a-z0-9_.-]{3,48}$/.test(pid)) {
+    alert('请先填写合法的 pack_id！');
+    return;
+  }
+  if (lastLintErrs.length) {
+    alert('存在合规检查错误，请先修复后再打包：\n' + lastLintErrs.join('\n'));
+    return;
+  }
+  const entries = [
+    { name: `${pid}/manifest.json`, data: document.getElementById('out_manifest').value },
+    { name: `${pid}/texts/zh_CN.lang`, data: document.getElementById('out_lang').value },
+    { name: `${pid}/texts/en_US.lang`, data: document.getElementById('out_lang').value },
+    { name: `${pid}/modconfigs/jm3dskin_packs/${pid}.json`, data: document.getElementById('out_config').value },
+    { name: `${pid}/models/entity/PUT_GEO_JSON_HERE.txt`, data: '将 Blockbench 导出的 .geo.json 放入此目录（纯小写英文文件名）。\n' },
+    { name: `${pid}/textures/entity/${pid}/PUT_PNG_HERE.txt`, data: '将真实透明通道 PNG 贴图放入此目录（纯小写英文文件名）。\n' }
+  ];
+  const skelNames = new Set();
+  state.skins.forEach(s => { if (s.engine === 'skeleton' && s.model_name) skelNames.add(s.model_name.trim()); });
+  state.accessories.forEach(a => { if ((a.engine || 'bedrock_geo') === 'skeleton' && a.model_name) skelNames.add(a.model_name.trim()); });
+  if (skelNames.size > 0) {
+    const nm = {};
+    skelNames.forEach(mn => {
+      nm[mn] = {
+        skeleton: `skeleton/${mn}_skeleton.json`,
+        mesh: `mesh/${mn}_mesh.json`,
+        animation: {
+          idle: `animation/${mn}_idle.json`,
+          walk: `animation/${mn}_walk.json`,
+          run: `animation/${mn}_run.json`,
+          wave: `animation/${mn}_wave.json`
+        },
+        texture: { tex0: mn }
+      };
+    });
+    entries.push({ name: `${pid}/models/netease_models.json`, data: JSON.stringify(nm, null, 4) });
+  }
+  const zipBlob = buildZip(entries);
+  const a = document.createElement('a');
+  a.href = URL.createObjectURL(zipBlob);
+  a.download = `${pid}_skinpack.zip`;
+  a.click();
+}
+
+renderLists();
+updateHashCalc();
+</script>
+</body>
+</html>

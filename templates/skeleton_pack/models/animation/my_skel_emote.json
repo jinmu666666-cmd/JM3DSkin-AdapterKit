@@ -1,0 +1,29 @@
+{
+    "animation": {
+        "name": "emote",
+        "ID": "UANI",
+        "length": 1.0,
+        "trackSize": 1,
+        "tracks": [
+            {
+                "bone": "rightArm",
+                "chanelMask": 3,
+                "keyFramesSize": 2,
+                "keyframes": [
+                    {
+                        "time": 0.0,
+                        "pos": [0.0, 0.0, 0.0],
+                        "quaternion": [0.0, 0.0, 0.0, 1.0],
+                        "scale": [1.0, 1.0, 1.0]
+                    },
+                    {
+                        "time": 1.0,
+                        "pos": [0.0, 0.0, 0.0],
+                        "quaternion": [0.0, 0.0, 0.0, 1.0],
+                        "scale": [1.0, 1.0, 1.0]
+                    }
+                ]
+            }
+        ]
+    }
+}

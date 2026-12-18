@@ -1,0 +1,33 @@
+{
+    "schema_version": 1,
+    "pack_id": "tpl_skel_pack",
+    "name": "Skeleton 骨骼皮肤包模板",
+    "author": "YourName",
+    "version": "1.0.0",
+    "description": "请放入 skeleton/mesh/animation JSON 与贴图，并在 models/netease_models.json 中注册。",
+    "category": "anime",
+    "skins": [
+        {
+            "skin_id": "my_skel_skin",
+            "name": "示例骨骼皮肤",
+            "engine": "skeleton",
+            "category": "anime",
+            "scale": 1.0,
+            "model_name": "my_skel_model",
+            "animations": {
+                "idle": "idle",
+                "walk": "run",
+                "run": "run",
+                "emote": "emote"
+            },
+            "bone_aliases": {
+                "head": "head",
+                "body": "body",
+                "rightArm": "rightArm",
+                "leftArm": "leftArm"
+            }
+        }
+    ],
+    "accessories": [],
+    "emotes": []
+}

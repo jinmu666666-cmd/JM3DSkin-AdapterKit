@@ -1,0 +1,30 @@
+{
+    "schema_version": 1,
+    "pack_id": "tpl_acc_emote_pack",
+    "name": "饰品与动作扩展包模板",
+    "author": "YourName",
+    "version": "1.0.0",
+    "description": "可独立为所有皮肤提供背部/头顶饰品与动作轮盘表情。",
+    "category": "custom",
+    "skins": [],
+    "accessories": [
+        {
+            "accessory_id": "my_wings",
+            "name": "示例翅膀",
+            "slot": "back",
+            "engine": "skeleton",
+            "model_name": "my_wings_skel",
+            "attach_bone": "body"
+        }
+    ],
+    "emotes": [
+        {
+            "emote_id": "my_wave",
+            "name": "自定义招手",
+            "engine": "skeleton",
+            "skeleton_anim": "emote",
+            "duration": 1.5,
+            "loop": true
+        }
+    ]
+}

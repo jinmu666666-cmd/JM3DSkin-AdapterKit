@@ -1,0 +1,6 @@
+# Minimal dependencies for JM3DSkin AdapterKit CLI tools
+# Note: validate_skin_pack.py and pack_wizard.html require zero third-party packages
+# (Python 3 standard library / modern browser only).
+# Image/atlas generation in vrm_glb_to_jm3dskin.py, pmx_vmd_to_jm3dskin.py,
+# obj_to_jm3dskin.py, and bbmodel_to_jm3dskin.py uses Pillow:
+Pillow>=9.0.0
