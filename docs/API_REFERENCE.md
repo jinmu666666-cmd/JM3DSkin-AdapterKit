@@ -1,4 +1,4 @@
-# JM3DSkin 前置模组公共 SDK API 参考 (`V18.0` / `4.6.0` / `api_version: 9`)
+# JM3DSkin 前置模组公共 SDK API 参考 (`V19.0` / `4.7.0` / `api_version: 11`)
 
 > 适用于 **Python 2.7（网易我的世界中国版 ModSDK 3.10）** 第三方模组开发者。  
 > 支持 **Client / Server 直接 Python 导入调用** 以及 **跨模组事件总线 (`BroadcastEvent` / `ListenForEvent`)**。
@@ -129,7 +129,7 @@ jm3d.register_entity_type_model("minecraft:zombie", "my_skin_pack", "my_companio
 - **输出动作字段**: `state` / `clip`, `upper_body`, `bone_mask`, `speed`, `loop`, `particle`, `sound`, `expression`
 
 ### 聊天管理指令 (`!jm3d` / `/jm3d`)
-- `help`, `ping`, `list`, `model set`, `model reset`, `model disable`, `auth add|remove|all|clear`, `play`, `carry release`
+- `help`, `ping`, `list`, `status`, `diagnose`, `inspect [player|entity_id]`, `maxfree <n>`, `ui <wardrobe|emote|hotkeys> <on|off> [player]`, `model set`, `model reset`, `model disable`, `auth add|remove|all|clear`, `play`, `carry release`
 
 ### 5. 注册自定义原版事件动作绑定 (`JM3DSkin_RegisterEventAction`)
 ```python
@@ -421,3 +421,50 @@ jm_cli.BroadcastEvent("JM3DSkin_RegisterEventAction", {
 - 客户端入站：`JM3DSkin_RegisterWheelAction`、`JM3DSkin_UnregisterWheelAction`
 - 客户端出站：`JM3DSkin_WheelActionTriggered`（`{api_version, player_id, action_id, emote_id, kind, name, source_mod, tab, payload}`）
 - 服务端出站：`JM3DSkin_Server_WheelActionTriggered`（同时若 `server_event` 非空，会直接 `BroadcastEvent(server_event, out)`）
+
+---
+
+## 纯引擎与多模组协作接口（`4.7.0` / `api_version: 11`）
+
+### 1. 双保险 `JM3DSkin_ApiReady` 握手（推荐写法）
+避免模组加载顺序不确定导致的漏接或未就绪调用：
+```python
+def _init_jm3d_bridge(self):
+    self._jm3d_ready = False
+    self.ListenForEvent('JM3DSkin', 'JM3DSkinClientSystem', 'JM3DSkin_ApiReady', self, self._on_jm3d_ready)
+    from JM3DSkinScripts.client import public_api as jm3d
+    if jm3d.is_ready():
+        self._on_jm3d_ready(jm3d.get_api_info())
+```
+
+### 2. 能力探测 (`API_CAPABILITIES`)
+`get_api_info()['capabilities']` 与 `has_capability(cap_name)` 暴露当前能力集合：
+`'dual_engine'`, `'series'`, `'wheel_actions'`, `'engine_only'`, `'direct_model'`, `'ui_entry_policy'`, `'model_info'`, `'bone_attach'`, `'synced_free_model'`, `'entity_override_stack'`, `'entity_bindings'`, `'conditional_entity_replace'`, `'hitbox_sync'`, `'action_priority_markers'`, `'paperdoll_helper'`, `'diagnose'`。
+
+### 3. UI 入口策略与静默模式
+- 服务端：`set_ui_entry_policy(show_wardrobe_entry=None, show_emote_entry=None, allow_hotkeys=None, player_id=None)`（支持全局或单玩家持久化，自动同步）。
+- 聊天指令：`/jm3d ui <wardrobe|emote|hotkeys> <on|off> [player]`。
+- 跨模组事件：`JM3DSkin_Server_SetUIEntryPolicy`。
+
+### 4. 服务端同步 FreeModel 与软上限 (`max_synced_free_models`)
+- `set_max_synced_free_models(limit)`：默认 `64`，范围 `0..1024`，**`0` 表示不限制**。
+- `spawn_synced_free_model(key_or_id, pack_id='', skin_id='', model_name='', pos=(0,0,0), rot=(0,0,0), scale=1.0, anim='idle', loop=True, material='', texture='', ttl=0.0, dimension=0, source_mod='external')`
+- `update_synced_free_model(key_or_id, **patch)` / `remove_synced_free_model(key_or_id)`
+- 支持 `ttl > 0` 到期自动销毁、新玩家入服及切维度自动 `sync_all`。
+- 聊天指令：`/jm3d maxfree <n>`。
+
+### 5. 动态骨骼挂件与实体覆盖栈
+- **动态骨骼挂件**：`attach_model_to_bone(target_id, slot_key, model_name, bone_name='body', offset=None, rot=None, scale=1.0, anim='', loop=True, material='', texture='', source_mod='external')` / `detach_model_from_bone(target_id, slot_key)`（服务端与客户端均提供同名接口）。
+- **实体模型覆盖栈**：`push_entity_model_override(entity_id, source_mod, pack_id='', skin_id='', model_name='', priority=10, variant_id='', scale=1.0, offset=None, default_anim='idle', hitbox=None)` / `pop_entity_model_override(entity_id, source_mod)`（按优先级生效，`EntityRemoveEvent` 自动清理）。
+- **一键清理**：`cleanup_source_mod(source_mod)`（移除该模组注册的同步 FreeModel、骨骼挂件、实体覆盖、钩子与权限提供者）。
+
+### 6. JSON 新增字段：`entity_bindings`、`hitbox`、`hidden_in_wardrobe` / `engine_only`
+- 皮肤定义支持：`hidden_in_wardrobe` (`bool`)、`engine_only` (`bool`)、`hitbox` (`[width, height]` 正数)。
+- 顶层支持 `entity_bindings` 列表，支持条件替换字段 `name_exact`、`name_contains`、`tag`、`model_name`、`hitbox`。
+- 服务端 `apply_entity_model` 传入 `hitbox` 时会自动保存原碰撞箱大小并 `SetSize((w, h))`，`reset_entity_model` 时自动还原。
+
+### 7. 动作优先级与诊断指令
+- 动作优先级标记 (`action_priority_markers`)：外部驱动与状态机按优先级仲裁。
+- `/jm3d diagnose`：输出服务端统计（版本、API 版本、玩家/实体模型/覆盖/挂件/自由模型数量及上限）并向调用方客户端请求诊断摘要。
+- `/jm3d inspect [player|entity_id]`：查看目标的当前模型、碰撞箱覆盖、骨骼挂件与实体覆盖栈。
+- 客户端辅助：`get_player_model_info(player_id='')`、`get_entity_model_info(entity_id)`、`render_skin_on_paperdoll(ui_node, control_path, ...)`、`register_engine_model(pack_id, skin_id, model_name, **kwargs)`、`unregister_runtime_pack(pack_id)`。

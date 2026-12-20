@@ -280,8 +280,8 @@ def validate_pack_config(
         raw_min_api = data.get("min_api_version")
         if isinstance(raw_min_api, bool) or not isinstance(raw_min_api, (int, float)):
             errors.append(f"{cfg_path}: invalid min_api_version {raw_min_api!r}")
-        elif int(raw_min_api) > 10:
-            errors.append(f"{cfg_path}: requires min_api_version {int(raw_min_api)} (current API_VERSION=10)")
+        elif int(raw_min_api) > 11:
+            errors.append(f"{cfg_path}: requires min_api_version {int(raw_min_api)} (current API_VERSION=11)")
 
     pack_id = data.get("pack_id", "")
     if not isinstance(pack_id, str) or not PACK_ID_RE.match(pack_id):
@@ -377,7 +377,20 @@ def validate_pack_config(
                 elif not isinstance(skin[opt_k], str):
                     errors.append(f"{cfg_path}: skins[{idx}] ({sid}) '{opt_k}' must be a string")
 
-        # v8/v9 schema field validations
+        # v8/v9/v11 schema field validations
+        for bool_k in ("hidden_in_wardrobe", "engine_only"):
+            if bool_k in skin and skin[bool_k] is not None and not isinstance(skin[bool_k], bool):
+                errors.append(f"{cfg_path}: skins[{idx}] ({sid}).{bool_k} must be a boolean")
+
+        if "hitbox" in skin and skin["hitbox"] is not None:
+            hb = skin["hitbox"]
+            if (
+                not isinstance(hb, list)
+                or len(hb) != 2
+                or any(isinstance(x, bool) or not isinstance(x, (int, float)) or float(x) <= 0.0 for x in hb)
+            ):
+                errors.append(f"{cfg_path}: skins[{idx}] ({sid}).hitbox must be [width, height] positive numbers")
+
         if "carried_height" in skin and skin["carried_height"] is not None:
             ch = skin["carried_height"]
             if isinstance(ch, bool) or not isinstance(ch, (int, float)):
@@ -509,6 +522,34 @@ def validate_pack_config(
             eicon = _check_asset_path_field(errors, f"{cfg_path}: emotes[{idx}] ({eid}).icon", emo["icon"])
             if eicon and not is_template and not texture_exists(pack_dir, eicon):
                 warnings.append(f"{cfg_path}: emotes[{idx}] icon {eicon!r} PNG not found")
+
+    if "entity_bindings" in data and data.get("entity_bindings") is not None:
+        ebinds = data.get("entity_bindings")
+        if not isinstance(ebinds, list):
+            errors.append(f"{cfg_path}: 'entity_bindings' must be a list")
+        else:
+            for eidx, eb in enumerate(ebinds):
+                if not isinstance(eb, dict):
+                    errors.append(f"{cfg_path}: entity_bindings[{eidx}] must be an object")
+                    continue
+                etype = eb.get("entity_type")
+                if not isinstance(etype, str) or not etype.strip():
+                    errors.append(f"{cfg_path}: entity_bindings[{eidx}] missing non-empty 'entity_type'")
+                eskin = eb.get("skin_id")
+                emname = eb.get("model_name")
+                if not (isinstance(eskin, str) and eskin.strip()) and not (isinstance(emname, str) and emname.strip()):
+                    errors.append(f"{cfg_path}: entity_bindings[{eidx}] requires 'skin_id' or 'model_name'")
+                if "hitbox" in eb and eb["hitbox"] is not None:
+                    ehb = eb["hitbox"]
+                    if (
+                        not isinstance(ehb, list)
+                        or len(ehb) != 2
+                        or any(isinstance(x, bool) or not isinstance(x, (int, float)) or float(x) <= 0.0 for x in ehb)
+                    ):
+                        errors.append(f"{cfg_path}: entity_bindings[{eidx}].hitbox must be [width, height] positive numbers")
+                for opt_ek in ("name_exact", "name_contains", "tag", "model_name"):
+                    if opt_ek in eb and eb[opt_ek] is not None and not isinstance(eb[opt_ek], str):
+                        errors.append(f"{cfg_path}: entity_bindings[{eidx}].{opt_ek} must be a string")
 
     return errors, warnings, pack_id if isinstance(pack_id, str) else None
 

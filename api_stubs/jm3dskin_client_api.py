@@ -1,5 +1,5 @@
 # -*- coding: utf-8 -*-
-"""JM3DSkin Client Public API Interface Stubs (API v9 / Mod v4.6.0).
+"""JM3DSkin Client Public API Interface Stubs (API v11 / Mod v4.7.0).
 
 Pure interface signatures and documentation for IDE autocomplete and third-party
 reference. Contains NO mod core implementation.
@@ -12,7 +12,7 @@ In-game runtime import (NetEase ModSDK client):
 
 
 def get_api_info():
-    """Return dict with mod_name, mod_version ('4.6.0'), api_version (9), ready (bool)."""
+    """Return dict with mod_name, mod_version ('4.7.0'), api_version (11), capabilities, ready (bool)."""
     raise NotImplementedError('Runtime stub only; import JM3DSkinScripts.client.public_api in-game.')
 
 
@@ -635,4 +635,68 @@ def unregister_wheel_action(action_id, source_mod='external'):
 
 def list_wheel_actions(tab='actions'):
     """Return merged & filtered action-wheel entries for the given tab ('actions')."""
+    raise NotImplementedError('Runtime stub only.')
+
+
+# ----------------------------------------------------------------------
+# API v11: Readiness, Pure-Engine Registration, Info, Attachments,
+#          Overrides, PaperDoll Helper & Cleanup
+# ----------------------------------------------------------------------
+def is_ready():
+    """Return True if JM3DSkin client system is initialized and ready."""
+    raise NotImplementedError('Runtime stub only.')
+
+
+def has_capability(cap_name):
+    """Return True if cap_name is advertised in API_CAPABILITIES."""
+    raise NotImplementedError('Runtime stub only.')
+
+
+def register_engine_model(pack_id, skin_id, model_name, **kwargs):
+    """Register an engine_only / hidden_in_wardrobe skeleton model without cluttering wardrobe UI."""
+    raise NotImplementedError('Runtime stub only.')
+
+
+def unregister_runtime_pack(pack_id):
+    """Remove a runtime-registered pack and all its models."""
+    raise NotImplementedError('Runtime stub only.')
+
+
+def cleanup_source_mod(source_mod):
+    """Remove all attachments, overrides, hooks, detectors, and runtime entries owned by source_mod."""
+    raise NotImplementedError('Runtime stub only.')
+
+
+def get_player_model_info(player_id=''):
+    """Return active model metadata dict for player_id (local if empty)."""
+    raise NotImplementedError('Runtime stub only.')
+
+
+def get_entity_model_info(entity_id):
+    """Return active model metadata dict for entity_id (including model_name, hitbox, attachments, overrides)."""
+    raise NotImplementedError('Runtime stub only.')
+
+
+def attach_model_to_bone(target_id, slot_key, model_name, bone_name='body', offset=None, rot=None, scale=1.0, anim='', loop=True, material='', texture='', source_mod='external'):
+    """Attach a 3D skeleton model to a bone on target_id under slot_key."""
+    raise NotImplementedError('Runtime stub only.')
+
+
+def detach_model_from_bone(target_id, slot_key):
+    """Detach a previously attached model slot_key from target_id."""
+    raise NotImplementedError('Runtime stub only.')
+
+
+def push_entity_model_override(entity_id, source_mod, pack_id='', skin_id='', model_name='', priority=10, variant_id='', scale=1.0, offset=None, default_anim='idle', hitbox=None):
+    """Push a priority-layered entity model override keyed by source_mod."""
+    raise NotImplementedError('Runtime stub only.')
+
+
+def pop_entity_model_override(entity_id, source_mod):
+    """Pop entity model override owned by source_mod."""
+    raise NotImplementedError('Runtime stub only.')
+
+
+def render_skin_on_paperdoll(ui_node, control_path, pack_id='', skin_id='', model_name='', anim='idle', scale=1.0, rot_y=0.0):
+    """Render a 3D skin or skeleton model directly onto a UI PaperDoll control."""
     raise NotImplementedError('Runtime stub only.')

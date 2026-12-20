@@ -1,5 +1,5 @@
 # -*- coding: utf-8 -*-
-"""JM3DSkin Server Public API Interface Stubs (API v9 / Mod v4.6.0).
+"""JM3DSkin Server Public API Interface Stubs (API v11 / Mod v4.7.0).
 
 Pure interface signatures and documentation for IDE autocomplete and third-party
 reference. Contains NO mod core implementation.
@@ -39,6 +39,8 @@ def apply_entity_model(
     material='',
     texture='',
     anim_map=None,
+    model_name='',
+    hitbox=None,
 ):
     """Apply a 3D skin/model to any server entity/mob/NPC and sync to clients. Returns bool."""
     raise NotImplementedError('Runtime stub only.')
@@ -121,8 +123,13 @@ def register_entity_type_model(
     material='',
     texture='',
     anim_map=None,
+    name_exact='',
+    name_contains='',
+    tag='',
+    model_name='',
+    hitbox=None,
 ):
-    """Register server-wide auto-replacement of entity_type (e.g. 'minecraft:zombie')."""
+    """Register server-wide auto-replacement of entity_type (e.g. 'minecraft:zombie') with optional conditional matchers and hitbox."""
     raise NotImplementedError('Runtime stub only.')
 
 
@@ -288,4 +295,97 @@ def register_market_item(item_dict):
 
 def unregister_market_item(item_id):
     """Remove a server-registered market item across clients."""
+    raise NotImplementedError('Runtime stub only.')
+
+
+# ----------------------------------------------------------------------
+# API v11: UI Policy, Synced FreeModels, Bone Attach, Entity Overrides & Cleanup
+# ----------------------------------------------------------------------
+def set_ui_entry_policy(show_wardrobe_entry=None, show_emote_entry=None, allow_hotkeys=None, player_id=None):
+    """Set global or per-player UI entry visibility and hotkey policy. Returns bool."""
+    raise NotImplementedError('Runtime stub only.')
+
+
+def set_max_synced_free_models(limit):
+    """Set server soft cap for synced FreeModels (0..1024; 0 = unlimited; default 64). Returns applied int."""
+    raise NotImplementedError('Runtime stub only.')
+
+
+def spawn_synced_free_model(
+    key_or_id,
+    pack_id='',
+    skin_id='',
+    model_name='',
+    pos=(0, 0, 0),
+    rot=(0, 0, 0),
+    scale=1.0,
+    anim='idle',
+    loop=True,
+    material='',
+    texture='',
+    ttl=0.0,
+    dimension=0,
+    source_mod='external',
+):
+    """Spawn a server-synced FreeModel across all clients (auto-expires when ttl > 0). Returns bool."""
+    raise NotImplementedError('Runtime stub only.')
+
+
+def update_synced_free_model(key_or_id, **patch):
+    """Update transform, animation, material, texture, or ttl of a synced FreeModel. Returns bool."""
+    raise NotImplementedError('Runtime stub only.')
+
+
+def remove_synced_free_model(key_or_id):
+    """Remove a synced FreeModel across all clients. Returns bool."""
+    raise NotImplementedError('Runtime stub only.')
+
+
+def attach_model_to_bone(
+    target_id,
+    slot_key,
+    model_name,
+    bone_name='body',
+    offset=None,
+    rot=None,
+    scale=1.0,
+    anim='',
+    loop=True,
+    material='',
+    texture='',
+    source_mod='external',
+):
+    """Attach a skeleton model to target_id's bone under slot_key and sync to all clients. Returns bool."""
+    raise NotImplementedError('Runtime stub only.')
+
+
+def detach_model_from_bone(target_id, slot_key):
+    """Detach slot_key model from target_id and sync to all clients. Returns bool."""
+    raise NotImplementedError('Runtime stub only.')
+
+
+def push_entity_model_override(
+    entity_id,
+    source_mod,
+    pack_id='',
+    skin_id='',
+    model_name='',
+    priority=10,
+    variant_id='',
+    scale=1.0,
+    offset=None,
+    default_anim='idle',
+    hitbox=None,
+):
+    """Push a priority-layered server-authoritative entity model override. Returns bool."""
+    raise NotImplementedError('Runtime stub only.')
+
+
+def pop_entity_model_override(entity_id, source_mod):
+    """Pop entity model override owned by source_mod and restore underlying model/hitbox. Returns bool."""
+    raise NotImplementedError('Runtime stub only.')
+
+
+def cleanup_source_mod(source_mod):
+    """Remove synced FreeModels, bone attachments, entity overrides, hooks, and perm providers for source_mod."""
     raise NotImplementedError('Runtime stub only.')

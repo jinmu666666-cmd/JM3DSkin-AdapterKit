@@ -1,12 +1,31 @@
 # -*- coding: utf-8 -*-
-"""JM3DSkin Public Constants & Event Names (API v10 / Mod v4.6.0).
+"""JM3DSkin Public Constants & Event Names (API v11 / Mod v4.7.0).
 
 Pure public contract constants for third-party addon integration.
 """
 
 MOD_NAME = 'JM3DSkin'
-MOD_VERSION = '4.6.0'
-API_VERSION = 10
+MOD_VERSION = '4.7.0'
+API_VERSION = 11
+
+API_CAPABILITIES = (
+    'dual_engine',
+    'series',
+    'wheel_actions',
+    'engine_only',
+    'direct_model',
+    'ui_entry_policy',
+    'model_info',
+    'bone_attach',
+    'synced_free_model',
+    'entity_override_stack',
+    'entity_bindings',
+    'conditional_entity_replace',
+    'hitbox_sync',
+    'action_priority_markers',
+    'paperdoll_helper',
+    'diagnose',
+)
 
 CLIENT_SYSTEM = 'JM3DSkinClientSystem'
 SERVER_SYSTEM = 'JM3DSkinServerSystem'
@@ -198,3 +217,22 @@ API_EVT_REGISTER_WHEEL_ACTION = 'JM3DSkin_RegisterWheelAction'
 API_EVT_UNREGISTER_WHEEL_ACTION = 'JM3DSkin_UnregisterWheelAction'
 API_EVT_WHEEL_ACTION_TRIGGERED = 'JM3DSkin_WheelActionTriggered'
 API_EVT_SRV_WHEEL_ACTION_TRIGGERED = 'JM3DSkin_Server_WheelActionTriggered'
+
+# Pure-Engine & Multi-Mod Collaboration API Events (v11)
+EVT_S2C_UI_ENTRY_POLICY = 'JM3DSkinS2CUIEntryPolicy'
+EVT_S2C_BONE_ATTACH = 'JM3DSkinS2CBoneAttach'
+EVT_S2C_SYNCED_FREE_MODEL = 'JM3DSkinS2CSyncedFreeModel'
+EVT_S2C_ENTITY_OVERRIDE = 'JM3DSkinS2CEntityOverride'
+EVT_S2C_DIAGNOSE_REQ = 'JM3DSkinS2CDiagnoseReq'
+EVT_C2S_DIAGNOSE_RESP = 'JM3DSkinC2SDiagnoseResp'
+
+API_EVT_SRV_SET_UI_ENTRY_POLICY = 'JM3DSkin_Server_SetUIEntryPolicy'
+API_EVT_SRV_SET_MAX_FREE_MODELS = 'JM3DSkin_Server_SetMaxFreeModels'
+API_EVT_SRV_ATTACH_MODEL_TO_BONE = 'JM3DSkin_Server_AttachModelToBone'
+API_EVT_SRV_DETACH_MODEL_FROM_BONE = 'JM3DSkin_Server_DetachModelFromBone'
+API_EVT_SRV_SPAWN_SYNCED_FREE_MODEL = 'JM3DSkin_Server_SpawnSyncedFreeModel'
+API_EVT_SRV_UPDATE_SYNCED_FREE_MODEL = 'JM3DSkin_Server_UpdateSyncedFreeModel'
+API_EVT_SRV_REMOVE_SYNCED_FREE_MODEL = 'JM3DSkin_Server_RemoveSyncedFreeModel'
+API_EVT_SRV_PUSH_ENTITY_OVERRIDE = 'JM3DSkin_Server_PushEntityOverride'
+API_EVT_SRV_POP_ENTITY_OVERRIDE = 'JM3DSkin_Server_PopEntityOverride'
+API_EVT_SRV_CLEANUP_SOURCE_MOD = 'JM3DSkin_Server_CleanupSourceMod'
