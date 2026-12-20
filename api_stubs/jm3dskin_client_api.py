@@ -581,3 +581,58 @@ def list_market_items(currency='all', sort_by='time', query=''):
 def open_netease_mod_page(netease_mod_id):
     """Open NetEase store detail / copy mod ID via official ModSDK GUI API."""
     raise NotImplementedError('Runtime stub only.')
+
+
+def register_series(series_def):
+    """Register a collapsible wardrobe series folder dict {series_id, name, icon?, card_bg?, skin_ids?, sort_order?, default_expanded?}. Returns bool."""
+    raise NotImplementedError('Runtime stub only.')
+
+
+def unregister_series(series_id):
+    """Unregister a runtime wardrobe series folder by series_id. Returns bool."""
+    raise NotImplementedError('Runtime stub only.')
+
+
+def assign_skin_to_series(pack_id, skin_id, series_id):
+    """Assign (or unassign with empty series_id) a skin into a wardrobe series folder. Returns bool."""
+    raise NotImplementedError('Runtime stub only.')
+
+
+def get_series(series_id):
+    """Return merged series definition dict for series_id, or None."""
+    raise NotImplementedError('Runtime stub only.')
+
+
+def list_series(pack_id=None):
+    """List merged wardrobe series folder definitions sorted by (sort_order, name, series_id)."""
+    raise NotImplementedError('Runtime stub only.')
+
+
+def set_series_expanded(series_id, expanded=True):
+    """Expand or collapse a wardrobe series folder and refresh open wardrobe UI. Returns bool."""
+    raise NotImplementedError('Runtime stub only.')
+
+
+def toggle_series(series_id):
+    """Toggle a wardrobe series folder expanded/collapsed state. Returns new bool state."""
+    raise NotImplementedError('Runtime stub only.')
+
+
+def is_series_expanded(series_id):
+    """Return True if the given wardrobe series folder is currently expanded."""
+    raise NotImplementedError('Runtime stub only.')
+
+
+def register_wheel_action(action_def, source_mod='external'):
+    """Register an open action-wheel entry (supports callback, client_event, server_event, open_ui, trigger_id, skin_ids, pack_ids, condition_fn, close_wheel, tip, optional animation). Returns bool."""
+    raise NotImplementedError('Runtime stub only.')
+
+
+def unregister_wheel_action(action_id, source_mod='external'):
+    """Unregister a dynamic action-wheel entry by action_id/emote_id. Returns bool."""
+    raise NotImplementedError('Runtime stub only.')
+
+
+def list_wheel_actions(tab='actions'):
+    """Return merged & filtered action-wheel entries for the given tab ('actions')."""
+    raise NotImplementedError('Runtime stub only.')

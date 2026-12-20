@@ -280,8 +280,8 @@ def validate_pack_config(
         raw_min_api = data.get("min_api_version")
         if isinstance(raw_min_api, bool) or not isinstance(raw_min_api, (int, float)):
             errors.append(f"{cfg_path}: invalid min_api_version {raw_min_api!r}")
-        elif int(raw_min_api) > 9:
-            errors.append(f"{cfg_path}: requires min_api_version {int(raw_min_api)} (current API_VERSION=9)")
+        elif int(raw_min_api) > 10:
+            errors.append(f"{cfg_path}: requires min_api_version {int(raw_min_api)} (current API_VERSION=10)")
 
     pack_id = data.get("pack_id", "")
     if not isinstance(pack_id, str) or not PACK_ID_RE.match(pack_id):
@@ -417,6 +417,28 @@ def validate_pack_config(
                         errors.append(f"{cfg_path}: skins[{idx}].variants[{vidx}] texture {vtex!r} PNG not found")
                     elif eng == "skeleton" and not (texture_exists(pack_dir, vtex) or texture_exists(pack_dir, f"textures/models/{vtex}")):
                         errors.append(f"{cfg_path}: skins[{idx}].variants[{vidx}] texture {vtex!r} PNG not found")
+
+    series_list = data.get("series", [])
+    if not isinstance(series_list, list):
+        errors.append(f"{cfg_path}: 'series' must be a list")
+    else:
+        seen_sr = set()
+        for sidx, sr in enumerate(series_list):
+            if not isinstance(sr, dict):
+                errors.append(f"{cfg_path}: series[{sidx}] must be an object")
+                continue
+            srid = sr.get("series_id", "")
+            if not isinstance(srid, str) or not SKIN_ID_RE.match(srid):
+                errors.append(f"{cfg_path}: series[{sidx}].series_id {srid!r} invalid")
+            elif srid in seen_sr:
+                errors.append(f"{cfg_path}: duplicate series_id {srid!r}")
+            else:
+                seen_sr.add(srid)
+            for opt_sk in ("icon", "card_bg"):
+                if opt_sk in sr and sr[opt_sk]:
+                    sv_path = _check_asset_path_field(errors, f"{cfg_path}: series[{sidx}].{opt_sk}", sr[opt_sk])
+                    if sv_path and not is_template and not texture_exists(pack_dir, sv_path):
+                        warnings.append(f"{cfg_path}: series[{sidx}] {opt_sk} {sv_path!r} PNG not found")
 
     accs = data.get("accessories", [])
     if not isinstance(accs, list):
@@ -650,6 +672,23 @@ def validate_pack(pack_dir: str, seen_uuids: Dict[str, str], is_template: bool =
                                 continue
                             if not (texture_exists(pack_dir, tname) or texture_exists(pack_dir, f"textures/models/{tname}")):
                                 errors.append(f"netease_models.json[{mname}].texture.{tslot} PNG not found: {tname}")
+                            elif not mdef.get("material"):
+                                try:
+                                    from PIL import Image as _PILImage  # type: ignore
+                                    for cand in (
+                                        os.path.join(pack_dir, f"{tname}.png"),
+                                        os.path.join(pack_dir, "textures", "models", f"{tname}.png"),
+                                    ):
+                                        if os.path.isfile(cand):
+                                            with _PILImage.open(cand) as _im:
+                                                if _im.mode in ("RGBA", "LA") and _im.convert("RGBA").getextrema()[3][0] == 0:
+                                                    warnings.append(
+                                                        f"netease_models.json[{mname}] has no 'material' but texture '{tname}' contains alpha=0 pixels "
+                                                        "(may render black eyes/cutouts in RenderSkeletonModel; add 'material': 'jm3dskin_skeleton_emissive' or 'jm3dskin_skeleton_alpha_nocull')"
+                                                    )
+                                            break
+                                except Exception:
+                                    pass
 
     # 3. modconfigs/jm3dskin_packs/*.json
     cfg_dir = os.path.join(pack_dir, "modconfigs", "jm3dskin_packs")

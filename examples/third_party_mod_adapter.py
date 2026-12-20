@@ -152,6 +152,19 @@ class ThirdPartySkinBridgeClient(ClientSystem):
             'loop': False,
         })
 
+        # 1b. 动作轮盘开放自定义入口（触发任意 UI / 客户端或服务端事件 / 回调，不限于播放动作）
+        jm3d.register_wheel_action({
+            'action_id': 'mymod_open_bag',
+            'name': '打开道具袋',
+            'kind': 'custom',
+            'open_ui': {'mod_name': 'MyMod', 'ui_key': 'bag_ui', 'mode': 'push', 'params': {'tab': 'items'}},
+            'server_event': 'MyMod_OnOpenBagFromWheel',
+            'payload': {'source': 'jm3dskin_wheel'},
+            'close_wheel': True,
+            'tip': '',
+            'order': 10,
+        }, source_mod='mymod')
+
         # 2. 自定义状态检测器（支持返回 dict 控制 speed / expression / upper_body）
         def _low_hp_limp(player_id, ctx):
             if ctx.get('health_ratio', 1.0) <= 0.25 and ctx.get('is_moving'):

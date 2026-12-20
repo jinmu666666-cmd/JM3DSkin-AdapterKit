@@ -354,3 +354,70 @@ jm_cli.BroadcastEvent("JM3DSkin_RegisterEventAction", {
 - `JM3DSkin_BindItemToEntityBone`、`JM3DSkin_UnbindEntityAccessory`、`JM3DSkin_AttachParticleToEntityBone`、`JM3DSkin_RemoveEntityParticles`、`JM3DSkin_RegisterHook`、`JM3DSkin_UnregisterHook`
 - `JM3DSkin_OnAnimTransition`、`JM3DSkin_SetAnimBlendTime`、`JM3DSkin_RegisterAnimTransition`、`JM3DSkin_RegisterAnimMiddleware`、`JM3DSkin_UnregisterAnimMiddleware`、`JM3DSkin_SetExternalAnimDriver`、`JM3DSkin_PauseBuiltinLocomotion`
 - `JM3DSkin_RegisterMarketItem`、`JM3DSkin_UnregisterMarketItem`、`JM3DSkin_RegisterMarketProvider`、`JM3DSkin_OpenNetEaseModPage` 等（完整列表见 `constants.ALL_PUBLIC_API_EVENTS`）
+
+## 系列折叠收纳接口（Series API & JSON Schema）
+
+将多款皮肤折叠收纳到衣橱里的单个系列格子中：点击一次原地展开该系列全部成员皮肤，再次点击折叠回单个格子；搜索关键字时自动展开命中成员。
+
+### 1. 纯资源包 JSON 声明（`modconfigs/jm3dskin_packs/<pack_id>.json`）
+- 顶层可选 `"series"` 数组：
+  ```json
+  "series": [
+    {
+      "series_id": "academy_set",
+      "name": "学院系列",
+      "icon": "textures/my_pack/thumb_girl",
+      "card_bg": "textures/my_pack/bg_academy",
+      "description": "可选简介",
+      "sort_order": 0,
+      "default_expanded": false,
+      "skin_ids": ["girl_a", "boy_b"]
+    }
+  ]
+  ```
+- 也可直接在单款皮肤内声明 `"series_id"`（兼容别名 `"series"` / `"group_id"`），以及可选 `"series_name"` / `"series_icon"` / `"series_card_bg"` 自动聚合。
+
+### 2. 客户端 Python 接口（`JM3DSkinScripts.client.public_api`）
+- `register_series(series_def)`：动态注册/覆盖系列。
+- `unregister_series(series_id)`：注销运行时系列并清除绑定覆盖。
+- `assign_skin_to_series(pack_id, skin_id, series_id)`：动态归入系列（传 `""` 移出）。
+- `get_series(series_id)` / `list_series(pack_id=None)`：查询系列定义与成员列表。
+- `set_series_expanded(series_id, expanded=True)` / `toggle_series(series_id)` / `is_series_expanded(series_id)`：控制并查询折叠状态。
+
+### 3. 跨模组事件
+- 入站：`JM3DSkin_RegisterSeries`、`JM3DSkin_UnregisterSeries`、`JM3DSkin_AssignSkinSeries`、`JM3DSkin_SetSeriesExpanded`
+- 出站通知：`JM3DSkin_SeriesChanged`（`{api_version, series_id, action, expanded?}`）
+
+## 动作轮盘开放扩展接口（Wheel Action API，`api_version: 10`）
+
+动作轮盘（`actions` 页签）不再局限于播放骨骼动画：第三方模组可注册任意自定义回调、客户端/服务端事件、自定义 UI/道具界面跳转与触发器。
+
+### 1. 客户端 Python 接口（`JM3DSkinScripts.client.public_api`）
+- `register_wheel_action(action_def, source_mod="external")`：注册或覆盖一个轮盘条目（`action_id` 与 `emote_id` 互为别名）。
+- `unregister_wheel_action(action_id, source_mod="external")`：按 ID 注销动态条目。
+- `list_wheel_actions(tab="actions")`：获取合并并经条件筛选、排序后的当前可用条目。
+
+### 2. 支持的开放字段（JSON `emotes[]` 与运行时 `register_wheel_action` 通用）
+| 字段 | 类型 | 说明 |
+| :--- | :--- | :--- |
+| `action_id` / `emote_id` | `str` | 唯一条目 ID |
+| `name` | `str` | 轮盘显示名称 |
+| `kind` | `str` | `'emote'` 或 `'custom'`（无动画字段时运行时默认 `'custom'`） |
+| `tab` | `str` | 页签，默认 `'actions'` |
+| `callback` | `callable` | （仅运行时）点击时调用 `callback(ctx)` |
+| `client_event` | `str` / `dict` | 广播客户端事件（支持 `{'event_name': ..., 'payload': {...}}`） |
+| `server_event` | `str` / `dict` | 上报服务端事件（经 `JM3DSkinC2SWheelCustomAction` 限流转发） |
+| `open_ui` | `str` / `dict` | 打开界面：快捷字符串 `'wardrobe'` / `'market'` / `'tuner'`，或 `{'mod_name', 'ui_key', 'params', 'mode': 'push'|'create'}` / `{'netease_mod_id', 'category_name'}`；关闭轮盘先于打开 UI |
+| `trigger_id` | `str` | 调用 `trigger_custom_action(trigger_id, override=payload)` |
+| `payload` | `dict` | 透传给回调/事件的附加参数 |
+| `close_wheel` | `bool` / `None` | 点击后是否关闭轮盘（`open_ui` 默认关闭） |
+| `tip` | `str` / `None` | 自定义提示文案（传 `""` 关闭默认提示） |
+| `order` | `int` | 排序权重（越小越靠前，默认 `0`） |
+| `skin_ids` / `pack_ids` | `list[str]` | 仅在当前穿戴匹配皮肤/包时显示 |
+| `condition_fn` | `callable` | （仅运行时）`condition_fn(ctx) -> bool` 动态显隐 |
+| `skeleton_anim` / `animation` | `str` | 可选联动动画剪辑（空则不触发 `play_emote`） |
+
+### 3. 跨模组事件
+- 客户端入站：`JM3DSkin_RegisterWheelAction`、`JM3DSkin_UnregisterWheelAction`
+- 客户端出站：`JM3DSkin_WheelActionTriggered`（`{api_version, player_id, action_id, emote_id, kind, name, source_mod, tab, payload}`）
+- 服务端出站：`JM3DSkin_Server_WheelActionTriggered`（同时若 `server_event` 非空，会直接 `BroadcastEvent(server_event, out)`）

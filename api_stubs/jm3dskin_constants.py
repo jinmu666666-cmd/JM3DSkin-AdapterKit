@@ -1,12 +1,12 @@
 # -*- coding: utf-8 -*-
-"""JM3DSkin Public Constants & Event Names (API v9 / Mod v4.6.0).
+"""JM3DSkin Public Constants & Event Names (API v10 / Mod v4.6.0).
 
 Pure public contract constants for third-party addon integration.
 """
 
 MOD_NAME = 'JM3DSkin'
 MOD_VERSION = '4.6.0'
-API_VERSION = 9
+API_VERSION = 10
 
 CLIENT_SYSTEM = 'JM3DSkinClientSystem'
 SERVER_SYSTEM = 'JM3DSkinServerSystem'
@@ -185,3 +185,16 @@ CANONICAL_ANIM_STATES = (
     'sway_turn_l',
     'sway_turn_r',
 )
+
+# Series Folding API Events
+API_EVT_REGISTER_SERIES = 'JM3DSkin_RegisterSeries'
+API_EVT_UNREGISTER_SERIES = 'JM3DSkin_UnregisterSeries'
+API_EVT_ASSIGN_SKIN_SERIES = 'JM3DSkin_AssignSkinSeries'
+API_EVT_SET_SERIES_EXPANDED = 'JM3DSkin_SetSeriesExpanded'
+API_EVT_SERIES_CHANGED = 'JM3DSkin_SeriesChanged'
+
+# Open Action Wheel API Events (v10)
+API_EVT_REGISTER_WHEEL_ACTION = 'JM3DSkin_RegisterWheelAction'
+API_EVT_UNREGISTER_WHEEL_ACTION = 'JM3DSkin_UnregisterWheelAction'
+API_EVT_WHEEL_ACTION_TRIGGERED = 'JM3DSkin_WheelActionTriggered'
+API_EVT_SRV_WHEEL_ACTION_TRIGGERED = 'JM3DSkin_Server_WheelActionTriggered'
